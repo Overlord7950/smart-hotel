@@ -4,6 +4,9 @@
   "description": "Smart Hotel Booking API",
   "type": "module",
   "main": "dist/index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",

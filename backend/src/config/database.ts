@@ -36,6 +36,18 @@ pool.on('error', (err) => {
 });
 
 export async function ensureSchema(): Promise<void> {
+  const tableCheck = await pool.query(`
+    SELECT EXISTS (
+      SELECT FROM information_schema.tables
+      WHERE table_schema = 'public' AND table_name = 'bookings'
+    ) as exists
+  `);
+
+  if (!tableCheck.rows[0].exists) {
+    console.log('Tables not found, skipping schema migrations');
+    return;
+  }
+
   await pool.query(`
     ALTER TABLE bookings ADD COLUMN IF NOT EXISTS guest_name VARCHAR(200);
     ALTER TABLE bookings ADD COLUMN IF NOT EXISTS guest_phone VARCHAR(20);
