@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSocket } from './hooks/useSocket';
 import { translations, Language } from './i18n/config';
+import { apiUrl } from './utils/api';
 import {
   broadcastRoomUpdate,
   useRoomSync,
@@ -328,7 +329,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
 
   const fetchCleaning = useCallback(async () => {
     try {
-      const res = await fetch('/api/v1/cleaning', { headers: { Authorization: `Bearer ${staffToken}` } });
+      const res = await fetch(apiUrl('/api/v1/cleaning'), { headers: { Authorization: `Bearer ${staffToken}` } });
       if (res.status === 401 || res.status === 403) return;
       const result = await res.json();
       if (result.success) setCleaningRequests(result.data);
@@ -339,7 +340,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
   const loadRoomCleaning = useCallback(
     async (roomId: number) => {
       try {
-        const res = await fetch(`/api/v1/cleaning/room/${roomId}`, { headers: { Authorization: `Bearer ${staffToken}` } });
+        const res = await fetch(apiUrl(`/api/v1/cleaning/room/${roomId}`), { headers: { Authorization: `Bearer ${staffToken}` } });
         const result = await res.json();
         if (result.success) setRoomCleaning(result.data);
       } catch {
@@ -398,7 +399,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
 
   const fetchRooms = useCallback(async () => {
     try {
-      const response = await fetch('/api/v1/rooms');
+      const response = await fetch(apiUrl('/api/v1/rooms'));
       const result = await response.json();
       if (result.success) {
         setRooms(
@@ -420,7 +421,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
 
   useEffect(() => {
     fetchRooms();
-    fetch('/api/v1/services')
+    fetch(apiUrl('/api/v1/services'))
       .then((r) => r.json())
       .then((result) => {
         if (!result.success) return;
@@ -450,7 +451,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
       setRoomBooking(null);
       setBookingLoading(true);
       try {
-        const res = await fetch(`/api/v1/rooms/${roomId}/current-booking`, {
+        const res = await fetch(apiUrl(`/api/v1/rooms/${roomId}/current-booking`), {
           headers: { Authorization: `Bearer ${staffToken}` }
         });
         if (res.status === 401 || res.status === 403) {
@@ -469,7 +470,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
 
   const handleCleaningStatus = async (request: CleaningRequest, status: CleaningStatus) => {
     try {
-      const res = await fetch(`/api/v1/cleaning/${request.id}/status`, {
+      const res = await fetch(apiUrl(`/api/v1/cleaning/${request.id}/status`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${staffToken}` },
         body: JSON.stringify({ status })
@@ -514,7 +515,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
     setCleaningSaving(true);
     setCleaningErrorMsg(null);
     try {
-      const res = await fetch(`/api/v1/cleaning/room/${selectedRoom.id}`, {
+      const res = await fetch(apiUrl(`/api/v1/cleaning/room/${selectedRoom.id}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${staffToken}` },
         body: JSON.stringify({ date: payload.date, time: payload.time, note: payload.note, set_orange: payload.setOrange })
@@ -591,7 +592,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
 
   const updateStatus = async (room: RoomData, newStatus: RoomStatus, adminPassword?: string): Promise<boolean> => {
     try {
-      const response = await fetch(`/api/v1/rooms/${room.id}/status`, {
+      const response = await fetch(apiUrl(`/api/v1/rooms/${room.id}/status`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${staffToken}` },
         body: JSON.stringify({
@@ -680,7 +681,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
     setCheckInSubmitting(true);
     setCheckInError(null);
     try {
-      const res = await fetch(`/api/v1/bookings/${roomBooking.id}/check-in`, {
+      const res = await fetch(apiUrl(`/api/v1/bookings/${roomBooking.id}/check-in`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${staffToken}` },
         body: JSON.stringify({ payment_method: checkInMethod })
@@ -735,7 +736,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ token: staffToke
 
     setWalkInSubmitting(true);
     try {
-      const res = await fetch('/api/v1/bookings/walk-in', {
+      const res = await fetch(apiUrl('/api/v1/bookings/walk-in'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${staffToken}` },
         body: JSON.stringify({

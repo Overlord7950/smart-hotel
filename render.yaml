@@ -19,6 +19,10 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
+      - key: ADMIN_LOGIN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
 
   - type: web
     name: smart-hotel-frontend

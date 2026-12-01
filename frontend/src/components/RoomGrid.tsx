@@ -1,6 +1,7 @@
 import { useEffect, useCallback } from 'react';
 import { useRoomsStore, Room } from '../store/roomsStore';
 import { useSocket } from '../hooks/useSocket';
+import { apiUrl } from '../utils/api';
 
 const STATUS_COLORS: Record<string, string> = {
   green: '#4CAF50',
@@ -48,8 +49,7 @@ export function RoomGrid({ token, lang = 'ru' }: RoomGridProps) {
     async function fetchRooms() {
       setLoading(true);
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || '';
-        const response = await fetch(`${apiUrl}/api/v1/rooms?lang=${lang}`, {
+        const response = await fetch(apiUrl(`/api/v1/rooms?lang=${lang}`), {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         const result = await response.json();

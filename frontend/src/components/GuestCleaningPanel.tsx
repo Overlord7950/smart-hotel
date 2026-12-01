@@ -13,6 +13,7 @@ import {
   useClockTick
 } from '../i18n/cleaning';
 import { broadcastCleaningUpdate, localDateString } from '../utils/roomSync';
+import { apiUrl } from '../utils/api';
 
 interface CleaningRoomOption {
   bookingId: number;
@@ -84,7 +85,7 @@ export const GuestCleaningPanel: React.FC<GuestCleaningPanelProps> = ({
 
   const loadRequests = useCallback(async () => {
     try {
-      const res = await fetch('/api/v1/cleaning/my', { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(apiUrl('/api/v1/cleaning/my'), { headers: { Authorization: `Bearer ${token}` } });
       if (res.status === 401) {
         authExpiredRef.current();
         return;
@@ -113,7 +114,7 @@ export const GuestCleaningPanel: React.FC<GuestCleaningPanelProps> = ({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/v1/cleaning', {
+      const res = await fetch(apiUrl('/api/v1/cleaning'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ booking_id: selectedRoom.bookingId, date, time, note })
@@ -149,7 +150,7 @@ export const GuestCleaningPanel: React.FC<GuestCleaningPanelProps> = ({
 
   const handleCancel = async (request: CleaningRequest) => {
     try {
-      const res = await fetch(`/api/v1/cleaning/${request.id}/cancel`, {
+      const res = await fetch(apiUrl(`/api/v1/cleaning/${request.id}/cancel`), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });

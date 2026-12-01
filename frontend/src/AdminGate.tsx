@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Language } from './i18n/config';
 import { AdminDashboard } from './AdminDashboard';
+import { apiUrl } from './utils/api';
 
 const TOKEN_KEY = 'admin_session_token';
 const NAME_KEY = 'admin_session_name';
@@ -78,7 +79,7 @@ export const AdminGate: React.FC = () => {
       setState('login');
       return;
     }
-    fetch('/api/v1/auth/admin/session', { headers: { Authorization: `Bearer ${saved}` } })
+    fetch(apiUrl('/api/v1/auth/admin/session'), { headers: { Authorization: `Bearer ${saved}` } })
       .then((res) => {
         if (res.ok) {
           setToken(saved);
@@ -119,7 +120,7 @@ export const AdminGate: React.FC = () => {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/v1/auth/admin/login', {
+      const res = await fetch(apiUrl('/api/v1/auth/admin/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login: login.trim(), password })

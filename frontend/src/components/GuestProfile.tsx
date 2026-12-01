@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { translations, Language } from '../i18n/config';
 import { PAYMENT_TEXT, PAYMENT_METHOD_NAMES } from './PaymentStep';
+import { apiUrl } from '../utils/api';
 
 interface GuestProfileProps {
   user: any;
@@ -60,7 +61,7 @@ export const GuestProfile: React.FC<GuestProfileProps> = ({ user, token, lang, o
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/v1/bookings/my', { headers: { Authorization: `Bearer ${token}` } })
+    fetch(apiUrl('/api/v1/bookings/my'), { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((result) => {
         if (!cancelled && result.success) setBookings(result.data);
@@ -86,7 +87,7 @@ export const GuestProfile: React.FC<GuestProfileProps> = ({ user, token, lang, o
       return;
     }
     try {
-      const response = await fetch('/api/v1/auth/profile', {
+      const response = await fetch(apiUrl('/api/v1/auth/profile'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -122,7 +123,7 @@ export const GuestProfile: React.FC<GuestProfileProps> = ({ user, token, lang, o
       return;
     }
     try {
-      const response = await fetch('/api/v1/auth/change-password', {
+      const response = await fetch(apiUrl('/api/v1/auth/change-password'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -10,6 +10,7 @@ import { RoomCategoryCard } from './components/RoomCategoryCard';
 import { ROOM_CATEGORIES } from './data/roomCategories';
 import { PaymentStep, PaymentSuccess, PaymentMethod, PaymentReceipt, PAYMENT_TEXT, PAYMENT_METHOD_NAMES } from './components/PaymentStep';
 import { broadcastRoomUpdate, useRoomSync, localDateString, PHONE_DIGITS_REGEX, RoomStatus, useCleaningSync, CleaningSyncMessage } from './utils/roomSync';
+import { apiUrl } from './utils/api';
 
 type Category = 'standard' | 'business' | 'lux';
 
@@ -292,7 +293,7 @@ export const GuestAppPortal: React.FC = () => {
 
   const fetchRooms = useCallback(async () => {
     try {
-      const res = await fetch('/api/v1/rooms');
+      const res = await fetch(apiUrl('/api/v1/rooms'));
       const result = await res.json();
       if (!result.success) return;
       const prices: Record<Category, number> = { ...DEFAULT_CATEGORY_PRICES };
@@ -309,7 +310,7 @@ export const GuestAppPortal: React.FC = () => {
 
   const fetchServices = useCallback(async () => {
     try {
-      const res = await fetch(`/api/v1/services?lang=${lang}`);
+      const res = await fetch(apiUrl(`/api/v1/services?lang=${lang}`));
       const result = await res.json();
       if (!result.success) return;
       const prices: Record<string, number> = { ...DEFAULT_SERVICE_PRICES };
@@ -326,7 +327,7 @@ export const GuestAppPortal: React.FC = () => {
 
   const loadActiveBooking = useCallback(async (authToken: string) => {
     try {
-      const res = await fetch('/api/v1/bookings/my', { headers: { Authorization: `Bearer ${authToken}` } });
+      const res = await fetch(apiUrl('/api/v1/bookings/my'), { headers: { Authorization: `Bearer ${authToken}` } });
       if (res.status === 401) return false;
       const result = await res.json();
       if (!result.success) return true;
@@ -502,7 +503,7 @@ export const GuestAppPortal: React.FC = () => {
   const getErrorMessage = (result: any) => result?.error?.[`message_${lang}`] || result?.error?.message_en || t.serverError;
 
   const fetchFreeRooms = async (): Promise<any[] | string> => {
-    const availableRes = await fetch(`/api/v1/bookings/available?check_in_date=${checkIn}&check_out_date=${checkOut}`);
+    const availableRes = await fetch(apiUrl(`/api/v1/bookings/available?check_in_date=${checkIn}&check_out_date=${checkOut}`));
     const availableResult = await availableRes.json();
     if (!availableResult.success) return getErrorMessage(availableResult);
     const freeRooms = (availableResult.data as any[]).filter((r) => r.code === selectedCategory);
@@ -566,7 +567,7 @@ export const GuestAppPortal: React.FC = () => {
 
       for (let i = 0; i < roomCount; i++) {
         const room = free[i];
-        const res = await fetch('/api/v1/bookings', {
+        const res = await fetch(apiUrl('/api/v1/bookings'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({
@@ -645,7 +646,7 @@ export const GuestAppPortal: React.FC = () => {
 
     try {
       for (const room of checkedInRooms) {
-        const res = await fetch(`/api/v1/bookings/${room.bookingId}/checkout`, {
+        const res = await fetch(apiUrl(`/api/v1/bookings/${room.bookingId}/checkout`), {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` }
         });
