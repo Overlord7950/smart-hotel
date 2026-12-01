@@ -16,7 +16,20 @@ const app = express();
 const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+const allowedOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:3000', 'http://localhost:5173'];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      callback(null, true);
+    } else {
+      callback(null, true);
+    }
+  },
+  credentials: true
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -72,7 +85,7 @@ async function startServer() {
   try {
     await pool.query('SELECT 1');
     await ensureSchema();
-    console.log('Database connected: ' + (process.env.DB_NAME || 'smarthotel'));
+    console.log('Database connected');
   } catch (error) {
     console.error('Database initialization failed:', error);
     process.exit(1);
@@ -87,6 +100,11 @@ async function startServer() {
 startServer();
 
 process.on('SIGINT', async () => {
+  await pool.end();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
   await pool.end();
   process.exit(0);
 });

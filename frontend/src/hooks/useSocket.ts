@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = `${window.location.protocol}//${window.location.hostname}:5000`;
+function getSocketUrl(): string {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (import.meta.env.PROD) {
+    return window.location.origin;
+  }
+  return `${window.location.protocol}//${window.location.hostname}:5000`;
+}
 
 export interface UseSocketOptions {
   roomJoined?: string;
@@ -17,7 +25,7 @@ export function useSocket(options: UseSocketOptions = {}) {
   optionsRef.current = options;
 
   useEffect(() => {
-    const s = io(SOCKET_URL, {
+    const s = io(getSocketUrl(), {
       transports: ['websocket', 'polling'],
       autoConnect: true,
       auth: optionsRef.current.token ? { token: optionsRef.current.token } : {}

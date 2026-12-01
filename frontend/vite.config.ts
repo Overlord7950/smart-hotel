@@ -17,8 +17,9 @@ const adminRoute = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), adminRoute()],
-  base: './',
+  base: '/',
   build: {
+    outDir: 'dist',
     rollupOptions: {
       input: {
         index: resolve(__dirname, 'index.html'),
@@ -33,6 +34,10 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true
+      },
+      '/socket.io': {
+        target: 'http://localhost:5000',
+        ws: true
       }
     }
   }

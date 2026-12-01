@@ -69,20 +69,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, lang, onS
         ? { phone: '+998' + phone, password }
         : { phone: '+998' + phone, password, first_name: firstName, last_name: lastName };
 
-      let response;
-      try {
-        response = await fetch(path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-      } catch (proxyErr) {
-        response = await fetch('http://localhost:5000' + path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-      }
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(apiBase + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
 
       const result = await response.json();
       if (result.success) {

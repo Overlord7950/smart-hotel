@@ -48,7 +48,7 @@ export function RoomGrid({ token, lang = 'ru' }: RoomGridProps) {
     async function fetchRooms() {
       setLoading(true);
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const apiUrl = import.meta.env.VITE_API_URL || '';
         const response = await fetch(`${apiUrl}/api/v1/rooms?lang=${lang}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
