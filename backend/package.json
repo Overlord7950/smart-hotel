@@ -11,6 +11,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "db:init": "node scripts/db-init.js",
     "db:migrate": "psql -U postgres -d smarthotel -f ../database/schema.sql"
   },
   "dependencies": {
