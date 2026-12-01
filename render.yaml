@@ -4,8 +4,9 @@ services:
     runtime: node
     region: frankfurt
     plan: free
-    buildCommand: cd backend && npm ci && npm run build
-    startCommand: cd backend && npm run start
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -22,12 +23,12 @@ services:
   - type: web
     name: smart-hotel-frontend
     runtime: static
-    buildCommand: cd frontend && npm ci && npm run build
-    staticPublishPath: frontend/dist
-    headers:
-      - path: /*
-        name: Cache-Control
-        value: no-cache
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
     routes:
       - type: rewrite
         source: /*
